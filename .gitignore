@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env*
+*.zip
+*.dcm
+*.csv
+!metrics.csv
+!results.csv
+*.h5
+*.pt
