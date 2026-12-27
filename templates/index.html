@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UPI · Transaction lab</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body><main>
+<header><b><span>U</span> UPI / Transaction lab</b><small>LOCAL DEMO</small></header>
+<h1>Explore a transaction</h1>
+<p>Try fictional values to see how a dense network scores a single row. Never enter payment credentials or real customer details.</p>
+{% if error %}<aside role="alert">{{ error }}</aside>{% endif %}
+<div class="panels">
+<section><h2>Transaction details</h2>
+<form method="post" action="/score"><div class="grid">
+{% for key in keys %}<label>{{ labels[loop.index0] }}
+<input type="number" name="{{ key }}" required min="{{ limits[key][0] }}" max="{{ limits[key][1] }}" step="{{ '0.01' if key == 'trans_amount' else '1' }}" value="{{ values[key] }}"></label>{% endfor %}
+</div><button>Calculate score</button></form></section>
+<section class="result"><small>DENSE NETWORK</small>
+{% if score is defined %}
+<strong>{{ '%.3f'|format(score) }}</strong>
+<meter min="0" max="1" value="{{ score }}">Model score</meter>
+<h2>{{ 'Above' if score > 0.5 else 'At or below' }} the 0.50 threshold</h2>
+{% else %}<strong>—</strong><h2>Awaiting input</h2>{% endif %}
+<p>This score is uncalibrated. It cannot establish whether a payment is fraudulent.</p>
+<footer>{{ run.training_rows }} training rows · {{ run.epochs }} epochs</footer></section>
+</div>
+<section><h2>Preview a sample CSV</h2><p>Shows up to five rows without scoring or saving them. Use demo.csv or the same eight input columns. Maximum 512 KB.</p>
+<form action="/preview" method="post" enctype="multipart/form-data"><input type="file" accept=".csv" name="file" required><button>Preview</button></form>
+{% if rows %}<div class="scroll"><table><thead><tr>{% for label in labels %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>{% for row in rows %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}
+</section></main></body></html>
